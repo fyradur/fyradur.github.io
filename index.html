@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Gather — Recipe Planner</title>
+  <style>
+    :root {
+      --paper: #f6f5f0;
+      --card: #fffefa;
+      --ink: #202a23;
+      --muted: #788078;
+      --line: #e6e6dc;
+      --green: #2f6849;
+      --green-dark: #214c35;
+      --green-pale: #e9f1e8;
+      --orange: #e88b57;
+      --shadow: 0 12px 32px rgba(30, 45, 34, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 85% 0%, #edf1e8 0, transparent 34rem), var(--paper); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1180px; margin: auto; padding: 34px 26px 56px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 46px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: white; background: var(--green); border-radius: 13px; font-size: 19px; box-shadow: 0 5px 12px #2f684933; }
+    .top-note { color: var(--muted); font-size: 13px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 30px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 12px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.045em; font-weight: 500; font-size: clamp(42px, 6vw, 65px); line-height: .98; margin: 0; }
+    .hero p { color: var(--muted); margin: 15px 0 0; max-width: 500px; line-height: 1.6; font-size: 15px; }
+    .hero-emoji { font-size: clamp(62px, 10vw, 100px); transform: rotate(-8deg); filter: drop-shadow(0 10px 8px #2b3c241c); padding: 0 28px 6px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 24px; }
+    .main-column { min-width: 0; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin: 0 0 15px; }
+    h2 { font-size: 17px; letter-spacing: -.02em; margin: 0; }
+    .count { color: var(--muted); font-size: 13px; }
+    .recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .recipe-card { background: var(--card); border: 1px solid var(--line); border-radius: 17px; padding: 19px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .recipe-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, #8cae86); }
+    .recipe-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .recipe-icon { width: 40px; height: 40px; display: grid; place-items: center; background: #f3f1e9; border-radius: 13px; font-size: 21px; }
+    .remove-button { border: 0; background: transparent; color: #a4a79e; font-size: 18px; line-height: 1; padding: 3px; }
+    .remove-button:hover { color: #b94b3a; }
+    .recipe-card h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 23px; margin: 17px 0 4px; letter-spacing: -.025em; }
+    .recipe-meta { color: var(--muted); font-size: 12px; }
+    .scale-control { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px 10px; margin-top: 15px; padding: 12px; background: #f0f5ee; border: 1px solid #dce8da; border-radius: 11px; color: #45634b; font-size: 12px; }
+    .scale-control strong { grid-column: 1 / -1; color: var(--green-dark); font-size: 12px; }
+    .scale-control label { display: flex; align-items: center; gap: 7px; color: inherit; font-size: 11px; }
+    .scale-control input { width: 90px; padding: 8px; text-align: right; }
+    .apply-scale { border: 0; color: white; background: var(--green); border-radius: 8px; padding: 9px 11px; font-size: 11px; font-weight: 750; }
+    .apply-scale:hover { background: var(--green-dark); }
+    .ingredient-list { list-style: none; padding: 15px 0 0; margin: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 9px; }
+    .ingredient-list li { display: flex; justify-content: space-between; gap: 12px; color: #515b52; font-size: 13px; }
+    .ingredient-list .qty { color: var(--ink); font-weight: 650; white-space: nowrap; }
+    .empty-recipes { grid-column: 1 / -1; border: 1px dashed #cfd4c9; border-radius: 17px; padding: 38px 20px; text-align: center; color: var(--muted); background: #fffefa99; }
+    .empty-recipes strong { display: block; color: var(--ink); font-family: Georgia, serif; font-weight: 500; font-size: 23px; margin-bottom: 6px; }
+    .side-column { display: grid; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 17px; padding: 20px; box-shadow: var(--shadow); }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+    .panel-title h2 { font-size: 16px; }
+    .badge { background: var(--green-pale); color: var(--green); border-radius: 100px; padding: 5px 9px; font-size: 11px; font-weight: 750; }
+    .form-grid { display: grid; gap: 12px; }
+    label { color: #59635a; font-size: 11px; font-weight: 700; display: grid; gap: 6px; }
+    input, select, textarea { min-width: 0; width: 100%; color: var(--ink); background: #fff; border: 1px solid #dfe2d9; border-radius: 9px; padding: 10px 11px; outline: none; font-size: 13px; }
+    input:focus, select:focus { border-color: #7ca284; box-shadow: 0 0 0 3px #83aa8a22; }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
+    .field-row { display: grid; grid-template-columns: 1.35fr .8fr .9fr; gap: 8px; }
+    .primary-button { width: 100%; border: 0; color: white; background: var(--green); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 750; transition: background .15s, transform .15s; }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .secondary-button { border: 1px solid var(--line); color: var(--green); background: transparent; border-radius: 9px; padding: 9px 11px; font-size: 12px; font-weight: 700; }
+    .secondary-button:hover { background: var(--green-pale); }
+    .inline-hint { color: var(--muted); font-size: 11px; line-height: 1.45; margin: -3px 0 0; }
+    .divider { height: 1px; background: var(--line); margin: 17px 0; }
+    .grocery-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+    .grocery-items li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid #efefe8; font-size: 13px; }
+    .grocery-items li:last-child { border-bottom: 0; }
+    .grocery-name { text-transform: capitalize; }
+    .grocery-amount { white-space: nowrap; font-weight: 700; }
+    .grocery-empty { color: var(--muted); font-size: 13px; line-height: 1.5; padding: 4px 0 8px; }
+    .grocery-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .grocery-footer strong { color: var(--ink); font-size: 14px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #202a23; color: white; padding: 11px 16px; border-radius: 10px; box-shadow: var(--shadow); font-size: 13px; transition: all .2s; z-index: 5; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 850px) { .layout { grid-template-columns: 1fr; } .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .shell { padding: 22px 16px 40px; } header { margin-bottom: 34px; } .top-note { display: none; } .hero { margin-bottom: 25px; } .hero-emoji { padding: 0; } .recipe-grid, .side-column { grid-template-columns: 1fr; } .hero p { font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">✳</div><span>gather</span></div>
+      <div class="top-note">A little more ease in the kitchen</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Your kitchen, organized</p>
+        <h1>Recipes worth<br>gathering for.</h1>
+        <p>Bring your favorite dishes together and get one tidy grocery list for everything you’re making.</p>
+      </div>
+      <div class="hero-emoji" aria-hidden="true">🥣</div>
+    </section>
+
+    <div class="layout">
+      <main class="main-column">
+        <div class="section-heading"><h2>Your recipes</h2><span class="count" id="recipe-count">0 recipes</span></div>
+        <div class="recipe-grid" id="recipe-grid"></div>
+      </main>
+
+      <aside class="side-column">
+        <section class="panel">
+          <div class="panel-title"><h2>Add a recipe</h2><span class="badge">NEW</span></div>
+          <form id="recipe-form" class="form-grid" novalidate>
+            <label>Recipe name<input id="recipe-name" name="recipeName" placeholder="e.g. Sunday pancakes" required maxlength="60"></label>
+            <label>Paste ingredient lines<textarea id="ingredient-paste" placeholder="2¾ cups cake flour&#10;1 ¾ cups granulated sugar&#10;½ tsp salt&#10;3 large eggs"></textarea></label>
+            <button type="button" class="secondary-button" id="parse-ingredients">＋ Add pasted ingredients</button>
+            <label>Ingredient<input id="ingredient-name" name="ingredientName" list="ingredient-options" placeholder="Choose or type an ingredient" required maxlength="40"></label>
+            <datalist id="ingredient-options"><option value="eggs"><option value="milk"><option value="flour"><option value="sugar"><option value="butter"><option value="salt"><option value="olive oil"></datalist>
+            <div class="field-row">
+              <label>Amount<input id="ingredient-amount" type="text" inputmode="decimal" placeholder="e.g. 2¾ or 1/2" required></label>
+              <label>Unit<select id="ingredient-unit"><option value="g">g</option><option value="kg">kg</option><option value="lb">lb</option><option value="oz">oz</option><option value="ml">ml</option><option value="l">l</option><option value="cup">cup</option><option value="tbsp">tbsp</option><option value="tsp">tsp</option><option value="fl oz">fl oz</option><option value="units">units</option><option value="pinch">pinch</option></select></label>
+              <label>&nbsp;<button class="secondary-button" type="button" id="add-ingredient">＋ Add</button></label>
+            </div>
+            <p class="inline-hint" id="draft-hint">Fractions work (½, 1 ¾, or 1/2). Cup and spoon weights are estimates.</p>
+            <button type="submit" class="primary-button">Save recipe <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><h2>Grocery list</h2><span class="badge" id="grocery-count">0 items</span></div>
+          <ul class="grocery-items" id="grocery-items"></ul>
+          <div class="grocery-footer"><span>Estimated weight</span><strong id="total-weight">0 lb</strong></div>
+          <div class="divider"></div>
+          <button type="button" class="secondary-button" id="clear-recipes" style="width:100%">Clear all recipes</button>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "gather-recipe-planner-v1";
+    const gramsPerCup = [
+      ["cake flour", 120], ["all-purpose flour", 120], ["flour", 120],
+      ["powdered sugar", 120], ["brown sugar", 220], ["granulated sugar", 200], ["sugar", 200],
+      ["cocoa powder", 90], ["chocolate chips", 170], ["unsalted butter", 227], ["butter", 227],
+      ["sour cream", 260], ["cream cheese", 238], ["mascarpone", 230], ["heavy cream", 238],
+      ["buttermilk", 245], ["milk", 245], ["vegetable oil", 218], ["neutral oil", 218], ["oil", 218],
+      ["lemon juice", 244], ["lime juice", 244], ["lemon zest", 96], ["vanilla", 208],
+      ["baking powder", 192], ["baking soda", 220], ["salt", 288], ["vinegar", 239],
+      ["water", 237], ["food dye", 250], ["coffee", 237]
+    ];
+    const gramsPerUnit = [["egg yolk", 18], ["egg white", 33], ["egg", 50], ["banana", 118], ["lime", 67], ["lemon", 58]];
+    const fractions = { "¼":"1/4", "½":"1/2", "¾":"3/4", "⅐":"1/7", "⅑":"1/9", "⅒":"1/10", "⅓":"1/3", "⅔":"2/3", "⅕":"1/5", "⅖":"2/5", "⅗":"3/5", "⅘":"4/5", "⅙":"1/6", "⅚":"5/6", "⅛":"1/8", "⅜":"3/8", "⅝":"5/8", "⅞":"7/8" };
+    const colors = ["#83a879", "#e89b6d", "#8c9bbb", "#d2ae55", "#bc8b9b"];
+    const icons = ["🍲", "🥞", "🥗", "🍝", "🥧", "🍞", "🍋"];
+    let recipes = loadRecipes();
+    let draftIngredients = [];
+
+    const $ = (selector) => document.querySelector(selector);
+    const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    function loadRecipes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return Array.isArray(saved) ? saved : [
+          { id: "sample-1", name: "Sunday pancakes", ingredients: [
+            { name: "flour", amount: 200, unit: "g" }, { name: "milk", amount: 250, unit: "g" }, { name: "eggs", amount: 2, unit: "units" }, { name: "sugar", amount: 1, unit: "tbsp" }
+          ]},
+          { id: "sample-2", name: "Simple sugar cookies", ingredients: [
+            { name: "flour", amount: 300, unit: "g" }, { name: "sugar", amount: 150, unit: "g" }, { name: "butter", amount: 100, unit: "g" }, { name: "eggs", amount: 1, unit: "units" }
+          ]}
+        ];
+      } catch { return []; }
+    }
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes)); } catch { /* Local storage may be unavailable in private browsing. */ }
+    }
+    function prettyAmount(n) { return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString(); }
+    function parseAmount(raw) {
+      let value = String(raw).trim().replace(/&/g, " ");
+      value = value.replace(/[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, fraction => ` ${fractions[fraction]}`);
+      value = value.replace(/\s+/g, " ").trim();
+      const parts = value.split(" ");
+      const parsePart = part => {
+        if (/^\d+\/\d+$/.test(part)) { const [a, b] = part.split("/").map(Number); return b ? a / b : NaN; }
+        return /^\d+(\.\d+)?$/.test(part) ? Number(part) : NaN;
+      };
+      if (parts.length === 2) { const whole = parsePart(parts[0]), fraction = parsePart(parts[1]); return Number.isFinite(whole) && Number.isFinite(fraction) ? whole + fraction : NaN; }
+      return parts.length === 1 ? parsePart(parts[0]) : NaN;
+    }
+    function parseIngredientLines(text) {
+      const units = [
+        ["fluid ounces", "fl oz"], ["fluid ounce", "fl oz"], ["fl oz", "fl oz"], ["cups", "cup"], ["cup", "cup"],
+        ["tablespoons", "tbsp"], ["tablespoon", "tbsp"], ["tbsp", "tbsp"], ["tbs", "tbsp"],
+        ["teaspoons", "tsp"], ["teaspoon", "tsp"], ["tsp", "tsp"], ["grams", "g"], ["gram", "g"], ["gr", "g"], ["kg", "kg"],
+        ["kilograms", "kg"], ["kilogram", "kg"], ["ounces", "oz"], ["ounce", "oz"], ["oz", "oz"], ["pounds", "lb"], ["pound", "lb"], ["lbs", "lb"], ["lb", "lb"],
+        ["milliliters", "ml"], ["milliliter", "ml"], ["millilitres", "ml"], ["millilitre", "ml"], ["ml", "ml"], ["liters", "l"], ["litres", "l"], ["liter", "l"], ["litre", "l"], ["l", "l"],
+        ["units", "units"], ["unit", "units"], ["pinches", "pinch"], ["pinch", "pinch"]
+      ];
+      const amountPattern = /^(\d+\s*(?:&\s*)?\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?)\s+(.+)$/;
+      const parsed = [];
+      for (let rawLine of text.split(/\r?\n/)) {
+        let line = rawLine.trim().replace(/^[*•\-–]+\s*/, "");
+        if (!line) continue;
+        line = line.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+        const match = line.match(amountPattern);
+        if (!match) continue;
+        const amount = parseAmount(match[1]);
+        let remainder = match[2].trim();
+        let unit = "units";
+        const lower = remainder.toLowerCase();
+        const unitMatch = units.find(([label]) => lower === label || lower.startsWith(label + " "));
+        if (unitMatch) { unit = unitMatch[1]; remainder = remainder.slice(unitMatch[0].length).trim(); }
+        remainder = remainder.replace(/\s+\d+(?:\.\d+)?\s*(?:g|gr|grams?|kg|ml)\s*$/i, "").replace(/[,:;.]$/, "").trim();
+        if (Number.isFinite(amount) && amount > 0 && remainder) parsed.push({ name: remainder.toLowerCase(), amount, unit });
+      }
+      return parsed;
+    }
+    function displayUnit(unit, amount) {
+      if (amount === 1) return ({ units: "unit" }[unit] || unit);
+      return ({ cup: "cups", unit: "units", pinch: "pinches" }[unit] || unit);
+    }
+    function renderRecipes() {
+      const grid = $("#recipe-grid");
+      $("#recipe-count").textContent = `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}`;
+      if (!recipes.length) {
+        grid.innerHTML = '<div class="empty-recipes"><strong>Nothing cooking yet.</strong>Add your first recipe to get started.</div>';
+        return;
+      }
+      grid.innerHTML = recipes.map((recipe, index) => {
+        const scale = Number(recipe.scale) > 0 ? Number(recipe.scale) : 1;
+        const lines = recipe.ingredients.map(item => {
+          const amount = Number(item.amount) * scale;
+          return `<li><span>${esc(item.name)}</span><span class="qty">${prettyAmount(amount)} ${esc(displayUnit(item.unit, amount))}</span></li>`;
+        }).join("");
+        const weight = recipeWeight(recipe);
+        return `<article class="recipe-card" style="--accent:${colors[index % colors.length]}">
+          <div class="recipe-top"><div class="recipe-icon">${icons[index % icons.length]}</div><button class="remove-button" type="button" data-remove="${esc(recipe.id)}" aria-label="Remove ${esc(recipe.name)}" title="Remove recipe">×</button></div>
+          <h3>${esc(recipe.name)}</h3><div class="recipe-meta">${recipe.ingredients.length} ${recipe.ingredients.length === 1 ? "ingredient" : "ingredients"}${weight > 0 ? ` · ${prettyAmount(weight)} lb` : ""}</div>
+          <div class="scale-control">
+            <strong>Scale this recipe to a total weight</strong>
+            <label><input type="number" min="0.01" step="0.01" value="${prettyAmount(weight)}" data-target-weight="${esc(recipe.id)}" aria-label="Target total recipe weight in pounds"> lb</label>
+            <button type="button" class="apply-scale" data-apply-scale="${esc(recipe.id)}">Apply</button>
+          </div>
+          <ul class="ingredient-list">${lines}</ul>
+        </article>`;
+      }).join("");
+      grid.querySelectorAll("[data-remove]").forEach(button => button.addEventListener("click", () => {
+        recipes = recipes.filter(recipe => recipe.id !== button.dataset.remove);
+        save(); render(); showToast("Recipe removed");
+      }));
+      grid.querySelectorAll("[data-apply-scale]").forEach(button => button.addEventListener("click", () => {
+        const input = button.parentElement.querySelector("[data-target-weight]");
+        const targetWeight = Number(input.value);
+        const recipe = recipes.find(item => item.id === button.dataset.applyScale);
+        const baseWeight = recipe ? recipeBaseWeight(recipe) : 0;
+        if (!recipe || !Number.isFinite(targetWeight) || targetWeight <= 0) { showToast("Enter a target weight above zero"); render(); return; }
+        if (baseWeight <= 0) { showToast("This recipe has no ingredients with known weights"); render(); return; }
+        recipe.scale = targetWeight / baseWeight;
+        save(); render(); showToast("Recipe scaled to target weight");
+      }));
+    }
+    function ingredientLb(item) {
+      const amount = Number(item.amount);
+      const massUnits = { g: 1, kg: 1000, lb: 453.59237, oz: 28.349523125 };
+      if (massUnits[item.unit]) return amount * massUnits[item.unit] / 453.59237;
+      if (item.unit === "units") {
+        const match = gramsPerUnit.find(([key]) => item.name.toLowerCase().includes(key));
+        return match ? amount * match[1] / 453.59237 : 0;
+      }
+      const milliliters = { ml: 1, l: 1000, cup: 236.588, tbsp: 14.7868, tsp: 4.92892, "fl oz": 29.5735, pinch: 0.3 }[item.unit];
+      if (!milliliters) return 0;
+      const ingredient = item.name.toLowerCase();
+      const match = gramsPerCup.find(([key]) => ingredient.includes(key));
+      // Use ingredient-specific cup weights; water-like density is the fallback.
+      const grams = amount * milliliters * (match ? match[1] / 236.588 : 1);
+      return grams / 453.59237;
+    }
+    function recipeBaseWeight(recipe) {
+      return recipe.ingredients.reduce((sum, item) => sum + ingredientLb(item), 0);
+    }
+    function recipeWeight(recipe) {
+      const scale = Number(recipe.scale) > 0 ? Number(recipe.scale) : 1;
+      return recipeBaseWeight(recipe) * scale;
+    }
+    function renderGroceries() {
+      const aggregate = new Map();
+      for (const recipe of recipes) for (const item of recipe.ingredients) {
+        const key = `${item.name.toLowerCase()}|${item.unit}`;
+        const existing = aggregate.get(key) || { name: item.name, unit: item.unit, amount: 0 };
+        existing.amount += Number(item.amount) * (Number(recipe.scale) > 0 ? Number(recipe.scale) : 1);
+        aggregate.set(key, existing);
+      }
+      const list = [...aggregate.values()].sort((a, b) => a.name.localeCompare(b.name));
+      $("#grocery-count").textContent = `${list.length} ${list.length === 1 ? "item" : "items"}`;
+      $("#grocery-items").innerHTML = list.length
+        ? list.map(item => `<li><span class="grocery-name">${esc(item.name)}</span><span class="grocery-amount">${prettyAmount(item.amount)} ${esc(displayUnit(item.unit, item.amount))}</span></li>`).join("")
+        : '<li class="grocery-empty">Your combined grocery list will appear here.</li>';
+      const total = recipes.reduce((sum, recipe) => sum + recipeWeight(recipe), 0);
+      $("#total-weight").textContent = `${prettyAmount(total)} lb`;
+    }
+    function render() { renderRecipes(); renderGroceries(); }
+    function showToast(message) {
+      const toast = $("#toast"); toast.textContent = message; toast.classList.add("show");
+      clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove("show"), 2100);
+    }
+    $("#add-ingredient").addEventListener("click", () => {
+      const name = $("#ingredient-name").value.trim().toLowerCase();
+      const amount = parseAmount($("#ingredient-amount").value);
+      const unit = $("#ingredient-unit").value;
+      if (!name || !Number.isFinite(amount) || amount <= 0) { showToast("Enter an ingredient and a positive amount"); return; }
+      draftIngredients.push({ name, amount, unit });
+      $("#ingredient-name").value = ""; $("#ingredient-amount").value = ""; $("#ingredient-name").focus();
+      $("#draft-hint").textContent = `${draftIngredients.length} ${draftIngredients.length === 1 ? "ingredient" : "ingredients"} ready to save.`;
+      showToast("Ingredient added");
+    });
+    $("#parse-ingredients").addEventListener("click", () => {
+      const parsed = parseIngredientLines($("#ingredient-paste").value);
+      if (!parsed.length) { showToast("No ingredient lines found; use amount, unit, ingredient"); return; }
+      draftIngredients.push(...parsed);
+      $("#ingredient-paste").value = "";
+      $("#draft-hint").textContent = `${draftIngredients.length} ${draftIngredients.length === 1 ? "ingredient" : "ingredients"} ready to save.`;
+      showToast(`${parsed.length} pasted ingredients added`);
+    });
+    $("#recipe-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = $("#recipe-name").value.trim();
+      if (!name) return;
+      if (draftIngredients.length) {
+        const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        recipes.unshift({ id, name, ingredients: draftIngredients });
+      } else {
+        const ingredientName = $("#ingredient-name").value.trim().toLowerCase();
+        const amount = parseAmount($("#ingredient-amount").value);
+        if (!ingredientName || !Number.isFinite(amount) || amount <= 0) { showToast("Add at least one ingredient first"); return; }
+        recipes.unshift({ id: String(Date.now()), name, ingredients: [{ name: ingredientName, amount, unit: $("#ingredient-unit").value }] });
+      }
+      draftIngredients = []; $("#recipe-form").reset(); $("#draft-hint").textContent = "Add one or more ingredients, then save the recipe.";
+      save(); render(); showToast("Recipe saved");
+    });
+    $("#clear-recipes").addEventListener("click", () => {
+      if (!recipes.length) return;
+      recipes = []; save(); render(); showToast("All recipes cleared");
+    });
+    render();
+  </script>
+</body>
+</html>
